@@ -174,9 +174,11 @@ class DuckDBStorage(StorageEngine):
             raise RuntimeError("No database connection")
 
         try:
-            if params:
-                return self.conn.execute(query, params).fetchdf()
-            return self.conn.execute(query).fetchdf()
+            # A DuckDB connection isn't thread-safe: concurrent callers on one
+            # connection can fetch each other's results. A cursor per query
+            # gives each its own connection to the same database.
+            with self.conn.cursor() as cur:
+                return cur.execute(query, params or None).fetchdf()
         except Exception as e:
             raise RuntimeError(f"Query failed: {str(e)}")
 

@@ -161,3 +161,16 @@ def test_no_connection_operations():
     with pytest.raises(RuntimeError) as exc_info:
         db.clear_data()
     assert "No database connection" in str(exc_info.value)
+
+
+def test_concurrent_queries_get_their_own_results(db):
+    """Threads sharing one storage must not fetch each other's results."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def run(i):
+        col = f"c{i % 2}"
+        return col, list(db.query_data(f"SELECT {i} AS {col}").columns)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for col, columns in pool.map(run, range(400)):
+            assert columns == [col]
