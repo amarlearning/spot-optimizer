@@ -1716,7 +1716,7 @@ wheels = [
 
 [[package]]
 name = "spot-optimizer"
-version = "1.3.2"
+version = "1.3.3"
 source = { editable = "." }
 default-groups = "all"
 dependencies = [
